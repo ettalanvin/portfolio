@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Musical Urban Bench – Etta Lanvin</title>
+  <style>
+    :root {
+      --bg: #efeee9;
+      --text: #000;
+      --gutter: 36px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 14px;
+    }
+
+    /* ---------- Header ---------- */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 50px 48px 0;
+    }
+
+    header a {
+      color: var(--text);
+      text-decoration: none;
+      text-transform: uppercase;
+      font-size: 16px;
+    }
+
+    nav {
+      display: flex;
+      gap: 53px;
+    }
+
+    /* Fetstil utan att menyn hoppar i sidled */
+    nav a {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    nav a::after {
+      content: attr(data-text);
+      font-weight: 700;
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Aktiv sida är fet … */
+    nav a.active {
+      font-weight: 700;
+    }
+
+    /* … men när man hovrar över menyn blir den vanlig igen … */
+    nav:hover a.active {
+      font-weight: 400;
+    }
+
+    /* … och länken man hovrar över blir fet */
+    nav a:hover,
+    nav a.active:hover {
+      font-weight: 700;
+    }
+
+    /* ---------- Projektsida: text till vänster, bilder i mitten ---------- */
+    main {
+      display: grid;
+      grid-template-columns: 1fr clamp(300px, 32vw, 460px) 1fr;
+      align-items: start;
+      padding: 40px var(--gutter) 120px;
+    }
+
+    /* Texten – följer med när man scrollar */
+    .info {
+      grid-column: 1;
+      position: sticky;
+      top: 40px;
+      max-width: 240px;
+    }
+
+    .info .num {
+      display: block;
+      margin-bottom: 14px;
+    }
+
+    .info h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .info .description {
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .info .about {
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .info .meta {
+      line-height: 1.7;
+      margin-bottom: 60px;
+    }
+
+    /* "+ the process" – fälls ut/in */
+    details summary {
+      cursor: pointer;
+      list-style: none;
+    }
+
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details summary::before {
+      content: "+ ";
+    }
+
+    details[open] summary::before {
+      content: "– ";
+    }
+
+    details summary:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    details .process-text {
+      margin-top: 24px;
+      line-height: 1.7;
+    }
+
+    .process-text h2 {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 40px 0 14px;
+    }
+
+    .process-text h2:first-child {
+      margin-top: 0;
+    }
+
+    .process-text h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 28px 0 8px;
+    }
+
+    .process-text p + p {
+      margin-top: 14px;
+    }
+
+    /* När processtexten är uppfälld är kolumnen för lång för att sitta fast */
+    .info:has(details[open]) {
+      position: static;
+    }
+
+    /* Den interaktiva prototypen – i mitten, följer med när man scrollar */
+    .gallery {
+      grid-column: 2;
+      position: sticky;
+      top: 24px;
+    }
+
+    .prototype {
+      display: block;
+      width: 100%;
+      height: min(calc(100vh - 130px), 880px);
+      min-height: 520px;
+      border: 0;
+      background: transparent;
+    }
+
+    .proto-note {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 12px;
+      color: rgba(0, 0, 0, 0.55);
+    }
+
+    .proto-note a {
+      color: inherit;
+      text-underline-offset: 3px;
+    }
+
+    /* ---------- Mobil ---------- */
+    @media (max-width: 700px) {
+      :root {
+        --gutter: 20px;
+      }
+
+      header {
+        padding: 28px 20px 0;
+      }
+
+      header a {
+        font-size: 15px;
+      }
+
+      nav {
+        gap: 20px;
+      }
+
+      main {
+        grid-template-columns: 1fr;
+        gap: 40px;
+        padding-top: 40px;
+        padding-bottom: 80px;
+      }
+
+      .info {
+        grid-column: 1;
+        position: static;
+        max-width: none;
+      }
+
+      .info .meta {
+        margin-bottom: 32px;
+      }
+
+      .gallery {
+        grid-column: 1;
+        position: static;
+      }
+
+      .prototype {
+        height: min(calc(100svh - 80px), 860px);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">Etta Lanvin</a>
+    <nav>
+      <a href="work.html" class="active" data-text="Work">Work</a>
+      <a href="about.html" data-text="About">About</a>
+      <a href="contact.html" data-text="Contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <section class="info">
+      <span class="num">[02]</span>
+      <h1>The Musical Urban Bench</h1>
+      <p class="description">
+        A musical bench that invites people to slow down in the city.
+      </p>
+      <p class="about">
+        A public bench with interactive musical elements, designed to encourage working professionals and students around Humlegården in Stockholm to take restorative breaks. Developed with a Value Sensitive Design approach for Skanska and the City of Stockholm, together with the companion app Eter.
+      </p>
+      <p class="meta">UX · Value sensitive design · 2025</p>
+
+      <details>
+        <summary>the process</summary>
+        <div class="process-text">
+
+          <h2>The design problem</h2>
+          <p>
+            Stockholm is a fast-paced city. For the students and working professionals around Humlegården, long days, high expectations and constant activity make it hard to pause, even when they know that breaks make them feel and perform better.
+          </p>
+          <p>
+            Skanska and the City of Stockholm want to create public spaces that encourage people to slow down. Our group of five was asked to explore how a musical city bench could do that, and how our stakeholders experience slowing down in their everyday lives.
+          </p>
+
+          <h2>The concept</h2>
+          <p>
+            The Musical Urban Bench has an organic, inviting form and sound-producing components that respond to touch. The materials and aesthetics are inspired by the park, to create a playful but calming experience that invites spontaneous use without disrupting the surroundings.
+          </p>
+          <p>
+            The bench is accompanied by Eter, a mobile app where you can learn about the two tones of the bench, Meditative and Ambient, experience how they sound, and find out where the bench is located.
+          </p>
+          <p>
+            We built both a physical and a digital prototype to explore the concept.
+          </p>
+
+          <h2>The process</h2>
+          <p>
+            We followed a Value Sensitive Design approach, moving between conceptual, empirical and technical investigations. The key value that guided the whole project was taking the time to slow down.
+          </p>
+
+          <h3>01 Background studies</h3>
+          <p>
+            We started by reading up on Value Sensitive Design and looking at existing musical urban furniture, such as the playable benches of The Urban Conga, the Musical Swings in Montreal and the Melody Roads in Japan. Despite their different technologies, they share the idea of music as something soft and calming, and of physical interaction as a way to create spontaneity in public spaces.
+          </p>
+
+          <h3>02 Stakeholders</h3>
+          <p>
+            Through stakeholder identification, assessment and prioritisation we narrowed our focus to two groups: university students, aged 18–30, and working adults, aged 25–45, who study or work near Humlegården. Both groups are ambitious and goal-oriented, with full schedules.
+          </p>
+
+          <h3>03 Interviews</h3>
+          <p>
+            We conducted semi-structured interviews with five stakeholders, two students and three working adults, using a template of eleven questions about slowing down, parks, benches and music. The interviews were recorded and transcribed, and each of us coded the transcriptions individually before we merged our codes into common themes.
+          </p>
+
+          <h3>04 Insights</h3>
+          <p>
+            Four themes emerged. People are aware that they need recovery but find it hard to prioritise. Parks are mostly used for walking rather than sitting. Benches are used spontaneously, and personal space matters. And music strongly influences mood and creates calm.
+          </p>
+          <p>
+            Together, the themes pointed towards a bench that invites a spontaneous pause, with music as the way in.
+          </p>
+
+          <h3>05 Designing and prototyping</h3>
+          <p>
+            We created a collage of inspiration from existing benches and urban environments, and used AI-generated images to explore forms. The concept was explored through two scenarios and storyboards, one about a student walking home from the library and one about an office worker taking a short break before lunch.
+          </p>
+          <p>
+            The interactive prototype of the Eter app shows how the sound of the bench can be learned about, experienced and located before you sit down.
+          </p>
+
+        </div>
+      </details>
+    </section>
+
+    <section class="gallery">
+      <iframe class="prototype" src="bench-prototype.html" title="Interactive prototype of the Eter app"></iframe>
+      <p class="proto-note">Interactive prototype – tap around.</p>
+    </section>
+
+  </main>
+
+</body>
+</html>

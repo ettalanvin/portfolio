@@ -1,0 +1,220 @@
+/* -------------------- */
+/* RESET */
+/* -------------------- */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+/* -------------------- */
+/* PAGE */
+/* -------------------- */
+
+body {
+    min-height: 100vh;
+
+    background-color: #f0eee9;
+
+    font-family: "Familjen Grotesk", Arial, sans-serif;
+    font-weight: 400;
+
+    color: #000;
+}
+
+/* -------------------- */
+/* HEADER */
+/* -------------------- */
+
+.site-header {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+
+    padding: 56px 47px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    z-index: 10;
+}
+
+/* Navigation */
+
+.nav {
+    display: flex;
+    gap: 54px;
+}
+
+.nav a {
+    color: #000;
+    text-decoration: none;
+
+    font-size: 22px;
+    font-weight: 400;
+
+    transition: opacity 0.2s ease;
+}
+
+/* Simple hover for navigation */
+
+.nav a:hover,
+.logo:hover {
+    opacity: 0.5;
+}
+
+/* -------------------- */
+/* HERO */
+/* -------------------- */
+
+.hero {
+    min-height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* -------------------- */
+/* ENERGY CARD */
+/* -------------------- */
+
+.energy-card {
+    position: relative;
+
+    display: block;
+
+    width: 360px;
+    height: 440px;
+
+    border: 25px solid #000;
+
+    overflow: visible;
+
+    text-decoration: none;
+    color: #000;
+
+    cursor: pointer;
+
+    transition: border-color 0.35s ease;
+}
+
+/* Gradient */
+
+.energy {
+    width: 100%;
+    height: 100%;
+
+    background:
+        radial-gradient(
+            circle at center,
+            #2f6364 0%,
+            #68a1a2 32%,
+            #d4e0d9 64%,
+            #f0eee9 100%
+        );
+    
+    transition:
+        opacity 0.4s ease,
+        filter 0.4s ease;
+}
+
+/* Hover lagret */
+
+.energy-hover {
+    position: absolute;
+
+    inset: -25px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+
+    opacity: 0;
+    pointer-events: none;
+
+    transition: opacity 0.35s ease;
+
+    z-index: 2;
+}
+
+/* Main text*/
+
+.energy-hover h1 {
+    margin: 0;
+
+    font-family: "Familjen Grotesk", Arial, sans-serif;
+    font-weight: 600;
+
+    font-size: 64px;
+    line-height: 0.95;
+
+    white-space: nowrap;
+}
+
+/* Subtitle */
+
+.energy-hover p {
+    margin-top: 20px;
+
+    font-family: "Familjen Grotesk", Arial, sans-serif;
+    font-weight: 500;
+
+    font-size: 40px;
+    line-height: 1;
+
+    white-space: nowrap;
+}
+
+/* Hover */
+
+.energy-card:hover .energy-hover {
+    opacity: 1;
+}
+
+.energy-card:hover .energy {
+    opacity: 0.35;
+
+    filter: 
+        saturate(0.5)
+        brightness(1.18)
+}
+
+.energy-card:hover {
+    border-color: #aab2ae;
+}
+
+/* -------------------- */
+/* RESPONSIVE */
+/* -------------------- */
+
+@media (max-width: 700px) {
+
+    .site-header {
+        padding: 30px 24px;
+    }
+
+    .logo,
+    .nav a {
+        font-size: 16px;
+    }
+
+    .nav {
+        gap: 20px;
+    }
+
+    .energy-card {
+        width: 280px;
+        height: 350px;
+
+        border-width: 20px;
+    }
+}

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sync – Etta Lanvin</title>
+  <style>
+    :root {
+      --bg: #efeee9;
+      --text: #000;
+      --gutter: 36px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 14px;
+    }
+
+    /* ---------- Header ---------- */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 50px 48px 0;
+    }
+
+    header a {
+      color: var(--text);
+      text-decoration: none;
+      text-transform: uppercase;
+      font-size: 16px;
+    }
+
+    nav {
+      display: flex;
+      gap: 53px;
+    }
+
+    /* Fetstil utan att menyn hoppar i sidled */
+    nav a {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    nav a::after {
+      content: attr(data-text);
+      font-weight: 700;
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Aktiv sida är fet … */
+    nav a.active {
+      font-weight: 700;
+    }
+
+    /* … men när man hovrar över menyn blir den vanlig igen … */
+    nav:hover a.active {
+      font-weight: 400;
+    }
+
+    /* … och länken man hovrar över blir fet */
+    nav a:hover,
+    nav a.active:hover {
+      font-weight: 700;
+    }
+
+    /* ---------- Projektsida: text till vänster, visuellt innehåll i mitten ---------- */
+    main {
+      display: grid;
+      grid-template-columns: 1fr clamp(320px, 42vw, 680px) 1fr;
+      align-items: start;
+      padding: 60px var(--gutter) 120px;
+    }
+
+    /* Texten – följer med när man scrollar */
+    .info {
+      grid-column: 1;
+      position: sticky;
+      top: 40px;
+      max-width: 240px;
+    }
+
+    .info .num {
+      display: block;
+      margin-bottom: 14px;
+    }
+
+    .info h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .info .description {
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .info .about {
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .info .meta {
+      line-height: 1.7;
+      margin-bottom: 60px;
+    }
+
+    /* "+ the process" – fälls ut/in */
+    details summary {
+      cursor: pointer;
+      list-style: none;
+    }
+
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details summary::before {
+      content: "+ ";
+    }
+
+    details[open] summary::before {
+      content: "– ";
+    }
+
+    details summary:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    details .process-text {
+      margin-top: 24px;
+      line-height: 1.7;
+    }
+
+    .process-text h2 {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 40px 0 14px;
+    }
+
+    .process-text h2:first-child {
+      margin-top: 0;
+    }
+
+    .process-text h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 28px 0 8px;
+    }
+
+    .process-text p + p {
+      margin-top: 14px;
+    }
+
+    /* När texten är uppfälld är kolumnen för lång för att sitta fast */
+    .info:has(details[open]) {
+      position: static;
+    }
+
+    /* Visuellt innehåll – staplat i mitten */
+    .gallery {
+      grid-column: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .gallery img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Interaktiv prototyp (liggande format) */
+    .gallery {
+      position: sticky;
+      top: 24px;
+    }
+
+    .prototype {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1320 / 858;
+      border: 0;
+      background: transparent;
+    }
+
+    .proto-note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    /* ---------- Mobil ---------- */
+    @media (max-width: 700px) {
+      :root {
+        --gutter: 20px;
+      }
+
+      header {
+        padding: 28px 20px 0;
+      }
+
+      header a {
+        font-size: 15px;
+      }
+
+      nav {
+        gap: 20px;
+      }
+
+      main {
+        grid-template-columns: 1fr;
+        gap: 40px;
+        padding-top: 40px;
+        padding-bottom: 80px;
+      }
+
+      .info {
+        grid-column: 1;
+        position: static;
+        max-width: none;
+      }
+
+      .info .meta {
+        margin-bottom: 32px;
+      }
+
+      .gallery {
+        grid-column: 1;
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">Etta Lanvin</a>
+    <nav>
+      <a href="work.html" class="active" data-text="Work">Work</a>
+      <a href="about.html" data-text="About">About</a>
+      <a href="contact.html" data-text="Contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <section class="info">
+      <span class="num">[04]</span>
+      <h1>Sync</h1>
+      <p class="description">
+        Bringing human connection back to digital meetings.
+      </p>
+      <p class="about">
+        An AI-powered digital meeting platform designed to make virtual collaboration more engaging, inclusive and human. By rethinking the digital meeting experience, Sync aims to make remote meetings a more attractive and sustainable alternative to physical ones.
+      </p>
+      <p class="meta">
+        Interaction Design<br>
+        UI/UX Design<br>
+        AI<br>
+        Sustainability<br>
+        2025
+      </p>
+
+      <details>
+        <summary>the process</summary>
+        <div class="process-text">
+
+          <h2>The design problem</h2>
+          <p>
+            Developed during a hackathon under the theme Sustainable Stockholm, Sync explores how digital design can contribute to reducing unnecessary work-related travel.
+          </p>
+          <p>
+            Despite the availability of digital meeting tools, many organisations still rely on physical meetings. Virtual meetings are often perceived as socially limited, mentally demanding and less engaging, partly due to the loss of non-verbal communication.
+          </p>
+          <p>
+            This raised a central design question: how can we make digital meetings feel more natural, engaging and collaborative, while making them a viable alternative to meeting in person?
+          </p>
+
+          <h2>The concept</h2>
+          <p>
+            Sync is a digital meeting platform that reimagines virtual collaboration through an AI-powered co-facilitator and a more human-centred meeting environment.
+          </p>
+          <p>
+            The AI identifies conversational cues, recurring topics and opportunities for further discussion. Based on these insights, it suggests relevant actions in real time, such as initiating breakout rooms, launching polls or introducing new discussion points.
+          </p>
+          <p>
+            Rather than taking control of the meeting, the AI acts as a collaborative partner, supporting engagement, inclusion and structure while leaving decision-making entirely in the hands of the participants.
+          </p>
+          <p>
+            The interface moves away from conventional video conferencing layouts, drawing inspiration from physical meeting environments to create a warmer, more social and intuitive experience.
+          </p>
+
+          <h2>The process</h2>
+
+          <h3>01 Understanding the problem</h3>
+          <p>
+            We began by exploring the limitations of existing digital meeting experiences, focusing on cognitive fatigue, reduced social presence and the loss of non-verbal communication. We also considered how improving virtual collaboration could contribute to more sustainable work practices.
+          </p>
+
+          <h3>02 Exploring AI capabilities</h3>
+          <p>
+            Using an AI Brainstorming Kit, we explored five core AI capabilities: Detect, Identify, Forecast, Discover and Generate. This helped us identify meaningful ways in which AI could support human interaction throughout a meeting.
+          </p>
+
+          <h3>03 Defining the concept</h3>
+          <p>
+            We developed the concept of an AI co-facilitator that actively supports collaboration without taking ownership of the conversation. Human agency, transparency and privacy became central design principles.
+          </p>
+
+          <h3>04 Designing the experience</h3>
+          <p>
+            We translated our concept into a visual interface inspired by physical meeting environments. Organic shapes, muted colours and a spatial arrangement of participants were used to create a softer and more welcoming alternative to conventional video conferencing interfaces.
+          </p>
+
+          <h3>05 Interactive prototyping</h3>
+          <p>
+            The concept was brought to life through an interactive Figma prototype, demonstrating the user journey from joining a meeting and providing AI consent to participating in the meeting, accessing agendas and schedules, and interacting with the AI co-facilitator.
+          </p>
+
+        </div>
+      </details>
+    </section>
+
+    <section class="gallery">
+      <iframe class="prototype" src="sync-prototype.html" title="Interactive prototype of Sync" allowfullscreen></iframe>
+      <p class="proto-note">Interactive prototype – click around.</p>
+    </section>
+
+  </main>
+
+</body>
+</html>

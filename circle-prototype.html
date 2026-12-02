@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Circle – interactive prototype</title>
+  <style>
+    :root {
+      --bg: #e6dec9;
+      --card: #f6f1ea;
+      --white: #fcfcfc;
+      --ink: #1b1b1b;
+      --muted: #8a8478;
+      --crimson: #7e2533;
+      --crimson-dark: #4d1021;
+      --yellow: #fcebab;
+      --blue: #b7d3e2;
+      --btn-dark: #362b2b;
+      --btn-gray: #818085;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    /* När sidan öppnas på egen hand (inte i en iframe) får den en bakgrund */
+    html.standalone, html.standalone body { background: #efeee9; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    input, textarea { font: inherit; color: inherit; border: 0; outline: 0; }
+
+    /* ---------- Telefonen ---------- */
+    .stage { position: absolute; inset: 0; overflow: hidden; }
+
+    .phone {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 417px;
+      height: 876px;
+      padding: 12px;
+      border-radius: 68px;
+      background: #0b0b0b;
+      box-shadow: 0 0 0 2px #50504f inset, 0 0 0 3px #1c1c1c;
+      transform: translate(-50%, -50%) scale(var(--s, 1));
+      transform-origin: center;
+    }
+
+    /* Sidoknappar */
+    .phone::before, .phone::after {
+      content: "";
+      position: absolute;
+      width: 4px;
+      background: #1c1c1c;
+    }
+    .phone::before { left: -4px; top: 150px; height: 56px; border-radius: 3px 0 0 3px; box-shadow: 0 78px 0 #1c1c1c; }
+    .phone::after  { right: -4px; top: 210px; height: 92px; border-radius: 0 3px 3px 0; }
+
+    .screen {
+      position: relative;
+      width: 393px;
+      height: 852px;
+      border-radius: 56px;
+      overflow: hidden;
+      background: var(--bg);
+      isolation: isolate;
+    }
+
+    .island {
+      position: absolute;
+      top: 11px;
+      left: 50%;
+      z-index: 100;
+      width: 122px;
+      height: 36px;
+      border-radius: 20px;
+      background: #000;
+      transform: translateX(-50%);
+    }
+
+    /* ---------- Vyer ---------- */
+    #view { position: absolute; inset: 0; }
+
+    .view { position: absolute; inset: 0; background: var(--bg); animation: fade .22s ease; }
+    .view.from-right { animation: in-right .26s cubic-bezier(.2, .8, .2, 1); }
+    .view.from-left  { animation: in-left .26s cubic-bezier(.2, .8, .2, 1); }
+    .view.v-circles, .view.v-create { background: #f0e6d9; }
+
+    @keyframes fade     { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes in-right { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+    @keyframes in-left  { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
+
+    .scroll {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 96px 14px 120px;
+      scrollbar-width: none;
+    }
+    .scroll::-webkit-scrollbar { display: none; }
+    .scroll.nopad { padding: 0 0 170px; }
+
+    /* ---------- Flikfält ---------- */
+    .tabbar {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      z-index: 20;
+      display: flex;
+      height: 92px;
+      padding: 14px 6px 0;
+      background: linear-gradient(180deg, rgba(246, 243, 232, 0) 0%, rgba(246, 243, 232, .92) 38%, #f7f5ec 100%);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+    .tab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      height: 46px;
+      color: #8f8774;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+    .tab svg { width: 26px; height: 26px; fill: currentColor; }
+    .tab.active { color: #000; }
+    .tab.active span { font-weight: 700; }
+
+    /* ---------- Gemensamt ---------- */
+    .topbar {
+      position: absolute;
+      top: 58px; left: 0; right: 0;
+      z-index: 5;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .topbar h1 { font-size: 17px; font-weight: 600; }
+    .topbar .back { position: absolute; left: 16px; top: 6px; }
+
+    .back { width: 24px; height: 24px; display: grid; place-items: center; color: #111; }
+    .back svg { width: 22px; height: 22px; }
+    .back.round {
+      position: absolute; left: 14px; top: 58px;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(255, 255, 255, .55);
+      backdrop-filter: blur(6px);
+    }
+
+    .sub { padding-top: 112px; }
+
+    .bigbtn {
+      position: absolute;
+      left: 16px; right: 16px; bottom: 104px;
+      z-index: 6;
+      height: 50px;
+      border-radius: 12px;
+      background: var(--btn-gray);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .6px;
+      transition: background .2s;
+    }
+    .bigbtn.on { background: #000; }
+    .bigbtn:disabled { cursor: default; }
+
+    .empty { color: var(--muted); text-align: center; padding: 30px 0; font-size: 14px; }
+
+    button:active:not(:disabled), [data-act]:active { opacity: .85; }
+
+    /* ---------- Omslag ---------- */
+    .cv {
+      position: relative;
+      overflow: hidden;
+      container-type: inline-size;
+      aspect-ratio: 1.62;
+      border-radius: 8px;
+      background: #999;
+    }
+    .cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .cv > * { position: absolute; }
+
+    .cv-potter { background: linear-gradient(90deg, #7c2230 0 11%, #6c6a27 11% 89%, #7c2230 89%); }
+    .cv-potter b { left: 0; right: 0; top: 14%; text-align: center; font: italic 700 15cqw/1 "Brush Script MT", "Snell Roundhand", cursive; color: #17120a; }
+    .cv-potter em { left: 0; right: 0; top: 46%; text-align: center; font: normal 700 6.4cqw/1.15 Georgia, serif; letter-spacing: .06em; color: #17120a; padding: 0 16%; }
+    .cv-potter s { text-decoration: none; color: #dcefee; font-size: 11cqw; line-height: 1; }
+
+    .cv-beach { background:
+      radial-gradient(ellipse 15% 70% at 0% 50%, #f3e6a0 97%, transparent 100%),
+      radial-gradient(ellipse 15% 70% at 100% 50%, #f3e6a0 97%, transparent 100%),
+      #b7d3e2; }
+    .cv-beach b { left: 0; right: 0; top: 16%; text-align: center; font: 900 25cqw/.9 Impact, "Arial Narrow", sans-serif; color: #8f1f30; letter-spacing: .01em; }
+
+    .cv-normal { background: linear-gradient(#6e6a24 0 57%, #5d1426 57%); }
+    .cv-normal b { left: 0; right: 0; top: 8%; text-align: center; font: 700 14cqw/1 Georgia, serif; letter-spacing: .05em; color: #58111f; }
+    .cv-normal i { left: 0; right: 0; bottom: 8%; text-align: center; font: 700 14cqw/1 Georgia, serif; letter-spacing: .08em; color: #a9a73c; font-style: normal; }
+
+    .cv-crime { background: #47291d; }
+
+    .cv-secret { background:
+      repeating-radial-gradient(ellipse at 28% 62%, transparent 0 7px, rgba(140, 128, 88, .34) 7px 8px),
+      #dcd3b6; }
+    .cv-secret b { left: 0; right: 0; top: 26%; text-align: center; font: 500 15cqw/1.08 Georgia, serif; color: #5a1b1b; padding: 0 10%; }
+
+    .cv-rest { background:
+      linear-gradient(rgba(70, 100, 150, .38) 1px, transparent 1px) 0 0 / 9px 9px,
+      linear-gradient(90deg, rgba(70, 100, 150, .38) 1px, transparent 1px) 0 0 / 9px 9px,
+      #c5dcee; }
+    .cv-rest b { left: 6%; right: 6%; top: 14%; font: 800 12cqw/1.1 Helvetica, Arial, sans-serif; color: #1d2f58; text-transform: uppercase; }
+
+    .cv-custom { background: var(--c, #7e2533); display: grid; place-items: center; }
+    .cv-custom b { position: static; font: 700 14cqw/1.1 Georgia, serif; color: #fff; text-align: center; padding: 0 10%; text-shadow: 0 1px 2px rgba(0, 0, 0, .2); }
+
+    /* ---------- Explore ---------- */
+    .brand { display: flex; justify-content: space-between; align-items: center; padding: 0 2px; height: 24px; }
+    .brand span { font-size: 11.5px; font-weight: 700; letter-spacing: 6.5px; }
+    .icon-btn { width: 30px; height: 26px; display: grid; place-items: center; color: #222; }
+    .icon-btn svg { width: 24px; height: 24px; }
+
+    .h-explore { font-size: 22px; font-weight: 700; margin: 12px 2px 0; letter-spacing: -.2px; }
+
+    .search {
+      display: flex; align-items: center; gap: 8px;
+      margin: 14px 0 16px; height: 40px; padding: 0 12px;
+      border-radius: 11px; background: #f4efea; color: #9b948a;
+    }
+    .search svg { width: 16px; height: 16px; flex: none; }
+    .search input { flex: 1; min-width: 0; background: none; font-size: 14.5px; color: #222; }
+    .search input::placeholder { color: #aaa49b; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .ccard {
+      display: flex; flex-direction: column;
+      padding: 8px; border-radius: 14px; background: var(--white);
+      cursor: pointer; min-width: 0;
+      box-shadow: 0 1px 3px rgba(60, 40, 20, .06);
+    }
+    .ccard .members { margin: 7px 2px 0; font-size: 11px; color: #7b756c; }
+    .ccard .ctitle { margin: 2px 2px 0; font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ccard .csub { margin: 5px 2px 0; font-size: 12px; color: #8f8a83; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .crow { display: flex; align-items: center; justify-content: space-between; margin: 10px 2px 3px; }
+    .circles-grid .crow { justify-content: flex-start; margin-top: 10px; }
+
+    .tag { height: 25px; padding: 0 11px; border-radius: 13px; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; }
+    .tag.digital { background: var(--crimson); color: #fff; }
+    .tag.onsite  { background: #f8eab0; color: #3a3320; }
+    .circles-grid .tag.digital { background: #c3d6e3; color: #1f2d38; }
+
+    .joinbtn { height: 25px; padding: 0 12px; border-radius: 13px; border: 1.4px solid #111; font-size: 12.5px; font-weight: 600; background: transparent; }
+    .joinbtn.on { background: #111; color: #fff; }
+
+    /* ---------- Cirkeldetalj ---------- */
+    .hero { position: relative; height: 200px; }
+    .hero .cv-potter b { font-size: 11.5cqw; top: 18%; }
+    .hero .cv-potter em { font-size: 5cqw; top: 50%; }
+    .hero .cv { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+
+    .dcard {
+      position: relative; margin: 14px 14px 0; padding: 16px 16px 14px;
+      border-radius: 18px; background: var(--card);
+    }
+    .dhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .dhead h2 { font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -.2px; }
+    .badge { flex: none; margin-top: 2px; height: 26px; padding: 0 12px; border-radius: 13px; background: #000; color: #fff; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; }
+    .dcard p { margin-top: 8px; font-size: 14px; line-height: 1.35; color: #262626; }
+    .dmem { display: flex; align-items: center; gap: 7px; margin-top: 12px; font-size: 13.5px; font-weight: 500; }
+    .dmem svg { width: 18px; height: 18px; }
+    .cur { margin: 20px 16px 0; font-size: 15px; font-weight: 500; }
+    .dcard.row { display: flex; gap: 12px; align-items: center; padding: 12px; margin-top: 8px; font-size: 14px; line-height: 1.3; }
+    .dcard.row .cv.mini { width: 54px; flex: none; aspect-ratio: .78; border-radius: 6px; }
+    .dcard.row b { font-weight: 700; }
+
+    .cta {
+      position: absolute; left: 14px; right: 14px; bottom: 104px; z-index: 6;
+      height: 52px; border-radius: 26px; background: var(--btn-dark); color: #fff;
+      font-size: 15px; font-weight: 600; transition: background .25s;
+    }
+    .cta.done { background: #1b1414; }
+
+    /* ---------- Games ---------- */
+    .gm-sub { margin: 0 16px; font-size: 13px; color: #6f695e; }
+    .hrow { display: flex; gap: 12px; overflow-x: auto; padding: 16px 16px 4px; margin: 0 -14px; scrollbar-width: none; scroll-snap-type: x proximity; }
+    .hrow::-webkit-scrollbar { display: none; }
+    .hcard {
+      flex: none; width: 246px; height: 104px; padding: 15px 16px; border-radius: 15px;
+      text-align: left; position: relative; scroll-snap-align: start;
+    }
+    .hcard.q { background: var(--crimson); color: #fff; }
+    .hcard.p { background: var(--blue); color: #14212b; }
+    .hcard b { display: block; font-size: 15.5px; font-weight: 600; }
+    .hcard span { display: block; margin-top: 4px; font-size: 12.5px; font-weight: 400; opacity: .85; }
+    .hcard em { position: absolute; left: 16px; bottom: 13px; font-style: normal; font-size: 12px; font-weight: 700; }
+    .hcard .ico { position: absolute; right: 14px; bottom: 14px; width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: rgba(255, 255, 255, .2); }
+    .hcard .ico svg { width: 22px; height: 22px; }
+
+    .gm-h { margin: 22px 2px 10px; font-size: 17px; font-weight: 700; }
+
+    .ballot {
+      width: 100%; display: flex; align-items: center; gap: 12px;
+      padding: 11px 12px; margin-bottom: 8px; border-radius: 12px;
+      background: #f2ede6; text-align: left;
+    }
+    .ballot .sq { width: 36px; height: 36px; flex: none; border-radius: 9px; }
+    .ballot .tx { flex: 1; min-width: 0; }
+    .ballot small { display: block; font-size: 10.5px; color: #77716a; }
+    .ballot b { display: block; font-size: 14.5px; font-weight: 600; margin: 1px 0; }
+    .ballot i { display: block; font-style: normal; font-size: 11.5px; color: #77716a; }
+    .ballot .chev { width: 16px; height: 16px; color: #9d968a; flex: none; }
+
+    .gcard {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      height: 66px; padding: 0 14px; margin-bottom: 10px; border-radius: 13px; text-align: left;
+    }
+    .gcard b { display: block; font-size: 14.5px; font-weight: 700; }
+    .gcard span { display: block; margin-top: 3px; font-size: 11px; opacity: .8; }
+    .gcard .ico { width: 36px; height: 36px; border-radius: 10px; background: rgba(0, 0, 0, .08); display: grid; place-items: center; flex: none; }
+    .gcard .ico svg { width: 20px; height: 20px; }
+    .gcard.y { background: var(--yellow); color: #2a2412; }
+    .gcard.r { background: #7c2633; color: #fff; }
+    .gcard.r .ico { background: rgba(255, 255, 255, .2); }
+    .gcard.b { background: var(--blue); color: #14212b; }
+
+    .caught { padding: 18px 12px; color: var(--muted); font-size: 13.5px; text-align: center; }
+
+    /* ---------- Fråga / omröstning ---------- */
+    .lab { margin: 0 4px; font-size: 11px; letter-spacing: 2.6px; color: #6f695e; font-weight: 600; }
+    .ends { margin: 0 4px; font-size: 12px; font-weight: 600; color: #6f695e; }
+    .q { margin: 8px 4px 16px; font-size: 21px; line-height: 1.22; font-weight: 700; letter-spacing: -.2px; }
+
+    .optcard { padding: 10px; border-radius: 16px; background: var(--card); }
+    .opt {
+      position: relative; overflow: hidden; width: 100%; height: 42px; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 10px; padding: 0 12px;
+      border-radius: 10px; background: #ece5da; text-align: left;
+    }
+    .opt:last-of-type { margin-bottom: 0; }
+    .opt .bar { position: absolute; left: 0; top: 0; bottom: 0; background: #d4cbbd; transition: width .5s ease; }
+    .opt > * { position: relative; }
+    .opt .bar { position: absolute; }
+    .radio { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 1.5px solid #8d877d; display: grid; place-items: center; }
+    .opt.sel .radio { border-color: #000; }
+    .opt.sel .radio::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #000; }
+    .opt .lbl { flex: 1; font-size: 14.5px; font-weight: 600; }
+    .opt .pct { font-size: 12.5px; color: #4a453d; }
+    .opt:disabled { cursor: default; }
+    .reg { display: flex; align-items: center; gap: 7px; margin: 12px 2px 2px; font-size: 12.5px; color: #3b362e; }
+    .reg svg { width: 16px; height: 16px; color: #2f8f46; }
+
+    .ans { padding: 12px; border-radius: 16px; background: var(--card); }
+    .ans label { display: block; margin: 0 2px 8px; font-size: 13px; font-weight: 600; }
+    .ans textarea { width: 100%; height: 130px; padding: 12px; border-radius: 10px; background: #fdfcfa; border: 5px solid #f0ebe3; resize: none; font-size: 14.5px; line-height: 1.35; }
+    .thanks { display: flex; gap: 8px; align-items: center; margin: 14px 4px 0; font-size: 13px; color: #3b362e; }
+    .thanks svg { width: 16px; height: 16px; color: #2f8f46; flex: none; }
+
+    /* ---------- Hangman ---------- */
+    .hang { text-align: center; padding: 112px 16px 0; }
+    .wrong { text-align: left; margin: 0 2px; font-size: 12px; font-weight: 500; }
+    .dots { display: flex; justify-content: center; gap: 7px; margin: 26px 0 38px; }
+    .dots i { width: 8px; height: 8px; border-radius: 50%; background: #c9c0ab; }
+    .dots i.on { background: #111; }
+    .word { display: flex; justify-content: center; gap: 14px; height: 36px; align-items: center; font-size: 25px; font-weight: 700; letter-spacing: .02em; }
+    .word .dot { width: 7px; height: 7px; border-radius: 50%; background: #111; }
+    .word .miss { color: var(--crimson); }
+    .hint { margin: 30px 0 14px; font-size: 14px; color: #5f594e; font-weight: 500; }
+    .status { margin: 30px 0 14px; font-size: 14px; font-weight: 600; }
+    .keys { display: flex; flex-direction: column; gap: 9px; align-items: center; }
+    .keys div { display: flex; gap: 8px; }
+    .key { width: 38px; height: 36px; border-radius: 9px; background: #f2efec; font-size: 14px; font-weight: 500; box-shadow: 0 1px 1px rgba(0, 0, 0, .08); }
+    .key:disabled { opacity: .35; cursor: default; box-shadow: none; }
+    .newgame { margin-top: 20px; height: 38px; padding: 0 20px; border-radius: 19px; background: #000; color: #fff; font-size: 13.5px; font-weight: 600; }
+
+    /* ---------- Quiz / Who said it ---------- */
+    .qz { position: absolute; inset: 0; padding: 62px 16px 0; text-align: center; }
+    .iosback { position: absolute; left: 10px; top: 60px; display: flex; align-items: center; gap: 2px; font-size: 15px; color: #8c877e; }
+    .iosback svg { width: 14px; height: 14px; }
+    .qz h1 { margin-top: 38px; font-size: 21px; font-weight: 600; }
+    .qz .cnt { margin-top: 12px; font-size: 12.5px; color: #8c877e; }
+    .qz h2 { margin: 18px 6px 18px; font-size: 16px; line-height: 1.3; font-weight: 700; }
+    .qcard { margin: 0 2px 18px; padding: 16px 18px; border-radius: 14px; background: #fbf8f3; font-size: 15px; line-height: 1.35; font-style: italic; }
+    .qopt { display: block; width: 100%; padding: 13px 14px; margin-bottom: 9px; border-radius: 10px; background: #fbf8f3; text-align: left; font-size: 14.5px; transition: background .2s; }
+    .qopt.right { background: #cfe3c6; }
+    .qopt.wrong { background: #efcfc9; }
+    .qopt:disabled { cursor: default; }
+    .qz .score { position: absolute; left: 0; right: 0; bottom: 112px; font-size: 12.5px; font-weight: 600; }
+    .done-box { margin-top: 120px; }
+    .done-box h2 { font-size: 26px; margin: 0 0 8px; }
+    .done-box p { font-size: 15px; color: #5f594e; }
+    .done-box .newgame { margin: 22px 5px 0; }
+    .done-box .alt { background: transparent; color: #111; border: 1.4px solid #111; }
+
+    /* ---------- Community ---------- */
+    .title-c { position: absolute; top: 74px; left: 0; right: 0; z-index: 5; text-align: center; font-size: 20px; font-weight: 500; pointer-events: none; }
+    .scroll.feed { padding-top: 124px; }
+    .fitem { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 14px; border-radius: 16px; background: #eee6d5; font-size: 15px; line-height: 1.25; }
+    .fitem .tx { flex: 1; min-width: 0; }
+    .fitem b { font-weight: 700; }
+    .fitem .thumb { width: 66px; height: 58px; flex: none; border-radius: 9px; background: #e1dacd; display: grid; place-items: center; overflow: hidden; }
+    .fitem .thumb .cv { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+    .fitem .thumb .bk { width: 38px; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+
+    .av { position: relative; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; color: #fff; font-weight: 700; }
+    .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+    /* ---------- Your circles ---------- */
+    .title-c .plus { position: absolute; right: 22px; top: -2px; font-size: 28px; line-height: 1; font-weight: 300; }
+    .title-c .plus { pointer-events: auto; }
+
+    /* ---------- Collection ---------- */
+    .shelf { position: absolute; left: 0; right: 0; top: 116px; bottom: 170px; }
+    .bkwrap { position: absolute; width: 27%; animation: drop .45s cubic-bezier(.2, .9, .3, 1.2); }
+    @keyframes drop { from { opacity: 0; scale: 1.25; } to { opacity: 1; scale: 1; } }
+    .fab {
+      position: absolute; left: 50%; bottom: 112px; z-index: 6;
+      width: 40px; height: 40px; margin-left: -20px; border-radius: 50%;
+      background: #000; color: #fff; display: grid; place-items: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, .25);
+    }
+    .fab svg { width: 18px; height: 18px; }
+
+    .bk {
+      position: relative; overflow: hidden; container-type: inline-size;
+      aspect-ratio: 2 / 3; border-radius: 3px; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; text-align: center; padding: 10% 8%;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, .28);
+    }
+    .bk b { font-size: 12cqw; line-height: 1.08; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; }
+    .bk small { margin-top: 6%; font-size: 7.5cqw; opacity: .8; }
+    .bk .deco { font-size: 30cqw; line-height: 1; margin: 6% 0; }
+    .bk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+    /* ---------- Profil ---------- */
+    .banner { position: relative; height: 134px; overflow: hidden; background: #2a2527; }
+    .banner span { position: absolute; left: 0; right: 0; top: 58px; text-align: center; padding: 0 30px; font: 800 17px/1.1 Helvetica, Arial, sans-serif; letter-spacing: .08em; color: rgba(255, 240, 225, .85); text-transform: uppercase; }
+    .banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .banner .back.round { top: 58px; }
+
+    .phead { position: relative; display: flex; align-items: center; gap: 10px; padding: 0 16px; margin-top: -34px; }
+    .phead .av { border: 3px solid var(--bg); box-sizing: content-box; }
+    .pname { flex: 1; padding-top: 34px; min-width: 0; }
+    .pname b { display: block; font-size: 16px; font-weight: 700; }
+    .pname span { display: block; margin-top: 2px; font-size: 11.5px; color: #85806f; }
+    .stats { display: flex; gap: 14px; padding-top: 34px; }
+    .stat { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; color: #4a453d; min-width: 24px; }
+    .stat svg { width: 20px; height: 20px; }
+
+    .quote { text-align: center; margin: 14px 28px 14px; font-size: 13px; line-height: 1.35; }
+    .quote b { display: block; font-size: 12.5px; margin-bottom: 4px; }
+
+    .post { margin: 0 14px 10px; padding: 12px 14px 14px; border-radius: 13px; background: var(--card); }
+    .post .ph { display: flex; gap: 8px; align-items: center; }
+    .post .ph b { display: block; font-size: 13px; }
+    .post .ph small { display: block; font-size: 10.5px; color: #8b8578; }
+    .post p { margin-top: 8px; font-size: 13.5px; line-height: 1.32; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+    /* ---------- Vänner ---------- */
+    .fr-head { text-align: center; padding-top: 6px; }
+    .fr-head svg { width: 26px; height: 26px; }
+    .fr-head b { display: block; margin: 3px 0 22px; font-size: 16px; font-weight: 700; }
+    .frow { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; padding: 10px 12px; border-radius: 14px; background: var(--card); }
+    .frow .tx { flex: 1; min-width: 0; }
+    .frow b { display: block; font-size: 15px; font-weight: 700; }
+    .frow small { display: block; margin-top: 1px; font-size: 11.5px; color: #85806f; }
+    .pill { height: 30px; padding: 0 13px; border-radius: 15px; background: #000; color: #fff; font-size: 12.5px; font-weight: 600; }
+
+    /* ---------- Sheets ---------- */
+    #sheets { position: absolute; inset: 0; z-index: 60; pointer-events: none; }
+    #sheets.open { pointer-events: auto; }
+    .dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0); transition: background .3s; }
+    #sheets.open .dim { background: rgba(0, 0, 0, .22); }
+    .sheet {
+      position: absolute; left: 0; right: 0; top: 12px; bottom: 0;
+      border-radius: 38px 38px 0 0; padding: 78px 18px 22px;
+      transform: translateY(105%); transition: transform .38s cubic-bezier(.2, .8, .2, 1);
+    }
+    #sheets.open .sheet { transform: none; }
+    .sheet.create { background: #f0e6db; }
+    .sheet.light  { background: #fdfdfc; }
+    .shead { display: flex; align-items: center; justify-content: space-between; height: 34px; margin-bottom: 20px; font-size: 16px; }
+    .shead b { font-weight: 600; }
+    .shead .dis { color: #aaa49b; }
+    .sheet label { display: block; margin: 0 2px 6px; font-size: 12.5px; font-weight: 600; color: #3c372f; }
+    .sheet .field { display: block; width: 100%; height: 42px; margin-bottom: 18px; padding: 0 14px; border-radius: 10px; background: #f8f6f2; font-size: 15px; }
+    .seg { display: flex; gap: 8px; }
+    .seg button { height: 34px; padding: 0 15px; border-radius: 17px; font-size: 14px; font-weight: 500; }
+    .seg button.on { background: #d9d3cc; }
+    .add-title { margin: 6px 4px 18px; font-size: 26px; font-weight: 800; letter-spacing: -.3px; }
+    .bgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 0; padding: 0 20px 100px; overflow-y: auto; max-height: 590px; scrollbar-width: none; justify-items: center; }
+    .bgrid::-webkit-scrollbar { display: none; }
+    .bgrid button { width: 64px; }
+    .bgrid .bk { box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+    .bgrid .on { opacity: .35; }
+    .say-area { display: block; width: 100%; height: 290px; padding: 14px; border-radius: 12px; border: 1.5px solid #ece9e4; background: #fff; resize: none; font-size: 16px; line-height: 1.35; }
+    .say-post { position: absolute; left: 18px; right: 18px; bottom: 34px; height: 50px; border-radius: 12px; background: var(--btn-gray); color: #fff; font-size: 14.5px; font-weight: 600; transition: background .2s; }
+    .say-post.on { background: #000; }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: absolute; left: 50%; bottom: 170px; z-index: 90; transform: translate(-50%, 14px);
+      padding: 10px 16px; border-radius: 20px; background: rgba(20, 16, 16, .92); color: #fff;
+      font-size: 13px; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none;
+      transition: opacity .25s, transform .25s;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="phone" id="phone">
+    <div class="screen" id="screen">
+      <div class="island"></div>
+      <div id="view"></div>
+
+      <nav class="tabbar" id="tabbar" aria-label="Main">
+        <button class="tab" data-act="tab" data-tab="explore"><svg viewBox="0 0 24 24"><path d="M2.5 5.2C5.6 4 8.9 4.3 11.4 6.2V20c-2.6-1.7-5.7-1.9-8.9-.7V5.2zM21.5 5.2c-3.1-1.2-6.4-.9-8.9 1V20c2.6-1.7 5.7-1.9 8.9-.7V5.2z"/></svg><span>Explore</span></button>
+        <button class="tab" data-act="tab" data-tab="community"><svg viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="3.4"/><path d="M1.8 19c0-3.6 2.9-5.7 6.7-5.7s6.7 2.1 6.7 5.7z"/><circle cx="16.8" cy="9" r="2.8"/><path d="M16.8 13.6c3 0 5.4 1.7 5.4 4.6 0 .4-.3.8-.8.8h-4.4c.1-.3.1-.6.1-.8 0-1.8-.7-3.4-2-4.5.5-.1 1.1-.1 1.7-.1z"/></svg><span>Community</span></button>
+        <button class="tab" data-act="tab" data-tab="circles"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/></svg><span>Circles</span></button>
+        <button class="tab" data-act="tab" data-tab="collection"><svg viewBox="0 0 24 24"><path d="M6 2.8h12v18.6l-6-4.7-6 4.7z"/></svg><span>Collection</span></button>
+        <button class="tab" data-act="tab" data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4.3"/><path d="M3.6 21.4c0-4.6 3.7-7.2 8.4-7.2s8.4 2.6 8.4 7.2z"/></svg><span>Profile</span></button>
+      </nav>
+
+      <div id="sheets"></div>
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   Prototyp för Circle
+   --------------------------------------------------------------------------
+   Vill du använda de riktiga bilderna från appen? Lägg dem här (PNG/JPG),
+   så ersätter de automatiskt de ritade platshållarna:
+
+     bilder/covers/<id>.png     cirkelomslag: potter, beach, normal, crime, secret, rest
+     bilder/books/<id>.png      bokomslag: se BOOKS längre ner
+     bilder/avatars/<id>.png    profilbilder: etta, elin, clara
+     bilder/banners/<id>.jpg    profilens toppbild: etta, elin, clara
+   ========================================================================== */
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- Ikoner ---------- */
+const svg = (inner, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${extra}>${inner}</svg>`;
+const I = {
+  back:    svg('<path d="M20 12H5M11 5.5 4.5 12 11 18.5"/>'),
+  chev:    svg('<path d="M9 5.5 15.5 12 9 18.5"/>'),
+  chevL:   svg('<path d="M15 5.5 8.5 12 15 18.5"/>'),
+  search:  svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'),
+  gamepad: svg('<path d="M6.8 7.5h10.4a4.2 4.2 0 0 1 4.1 5.1l-.8 3.7a2.4 2.4 0 0 1-4.2.9l-1.7-2.4H9.4l-1.7 2.4a2.4 2.4 0 0 1-4.2-.9l-.8-3.7a4.2 4.2 0 0 1 4.1-5.1z"/><path d="M8 10.2v3.2M6.4 11.8h3.2"/><circle cx="15.6" cy="10.8" r=".7" fill="currentColor"/><circle cx="17.6" cy="12.8" r=".7" fill="currentColor"/>'),
+  chat:    svg('<path d="M4.5 5.5h15v10h-7.2L8 19.5v-4H4.5z"/>'),
+  chart:   svg('<path d="M6 19V11M12 19V5M18 19v-6"/>'),
+  hang:    svg('<circle cx="12" cy="12" r="8"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/>'),
+  book:    svg('<path d="M6 4.5h11.5v15H7.5a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M6 17.5a1.5 1.5 0 0 1 1.5-1.5h10"/>'),
+  quote:   svg('<path d="M4.5 5.5h15v10h-7.2L8 19.5v-4H4.5z"/><path d="M9 9.5h.01M13 9.5h.01"/>'),
+  people:  svg('<circle cx="9" cy="8.5" r="3"/><path d="M3 19c0-3.2 2.6-5 6-5s6 1.8 6 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M17 14.2c2.4 0 4 1.4 4 3.8"/>'),
+  bookmark:svg('<path d="M6.5 3.5h11v17l-5.5-4.2-5.5 4.2z"/>'),
+  ring:    svg('<circle cx="12" cy="12" r="7.5"/>'),
+  plus:    svg('<path d="M12 5v14M5 12h14"/>', 'stroke-width="2.2"'),
+  check:   '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+/* ---------- Data ---------- */
+const CIRCLES = {
+  potter: { id: 'potter', title: 'Potterheads', tagline: 'Those who love Harry Potter', members: '25', kind: 'Digital', cover: 'potter',
+    desc: 'A digital circle for Potter fans. Re-read chapters, share theories, vote in polls, and talk about your favourite characters and moments.',
+    info: 'We meet digitally every Sunday at 18:00. Bring snacks, hot chocolate, and your hottest theories.' },
+  beach: { id: 'beach', title: 'Emily Henry', tagline: 'Best author right now?', members: '15', kind: 'Digital', cover: 'beach',
+    desc: 'A digital book circle for Emily Henry lovers. We read one book together, share reactions, and vote on our favourite moments — all online, live.',
+    info: 'We meet digitally every Friday at 19:00. Drop in, share thoughts, vote in polls, and chat about the book.' },
+  normal: { id: 'normal', title: 'Normal People', tagline: 'Situationship from Hell?', members: '12/15', kind: 'On site', cover: 'normal',
+    desc: 'An on-site circle for readers of Sally Rooney. We meet in person, read together and talk about the messy, tender parts of the story.',
+    info: 'We meet in person every second Thursday at 18:30. Tea, coffee and good company included.' },
+  crime: { id: 'crime', title: 'Crime and Punishment', tagline: 'Lets read this classic!', members: '50', kind: 'Digital', cover: 'crime',
+    desc: 'A digital circle for tackling Dostoevsky together. Read a few chapters a week, share your thoughts and keep each other going.',
+    info: 'We meet digitally every Wednesday at 20:00. Bring your notes and your favourite quotes.' },
+  secret: { id: 'secret', title: 'The Secret History', tagline: 'Tartt – a cult classic?', members: '12', kind: 'Digital', cover: 'secret',
+    desc: 'A digital circle for Donna Tartt fans. Dark academia, close friendships and questionable choices — all up for discussion.',
+    info: 'We meet digitally every Tuesday at 19:30. Cosy lighting recommended.' },
+  rest: { id: 'rest', title: 'My Year of Rest and Relaxation', tagline: "Let's see what the fuss is about", members: '46', kind: 'Digital', cover: 'rest',
+    desc: 'A digital circle for Ottessa Moshfegh’s cult novel. Is it genius or just a very long nap? Come and decide.',
+    info: 'We meet digitally every Monday at 19:00. Pyjamas encouraged.' }
+};
+const EXPLORE = ['potter', 'beach', 'normal', 'crime', 'secret', 'rest'];
+
+const BOOKS = {
+  hard:   { id: 'hard',   t: 'We can do hard things', a: 'Glennon Doyle', bg: '#d8d8d4', fg: '#111' },
+  garden: { id: 'garden', t: '',                      a: '',               bg: 'radial-gradient(circle at 30% 30%, #2d6b4f 0 22%, transparent 23%), radial-gradient(circle at 70% 65%, #c9332e 0 20%, transparent 21%), #efe3cf', fg: '#111' },
+  sea:    { id: 'sea',    t: 'Where the seas sing',   a: '',               bg: 'linear-gradient(180deg, #2c4a56, #101f27)', fg: '#d6e4e6' },
+  mind:   { id: 'mind',   t: 'The secret life of the mind', a: '',         bg: '#f4f3ef', fg: '#111', deco: '🧠' },
+  love:   { id: 'love',   t: 'Everything I know about love', a: 'Dolly Alderton', bg: '#f1d16a', fg: '#4a3a0a' },
+  ody:    { id: 'ody',    t: 'Odysséen',              a: '',               bg: '#cfcdc9', fg: '#222' },
+  men:    { id: 'men',    t: 'How to kill men',       a: 'and get away with it', bg: '#171513', fg: '#e8873c' },
+  maid:   { id: 'maid',   t: 'The Housemaid',         a: '',               bg: '#5f7a70', fg: '#eef3ee' },
+  mor:    { id: 'mor',    t: 'Vi for upp med mor',    a: '',               bg: '#c2331f', fg: '#fff' },
+  side:   { id: 'side',   t: 'Unfortunate side effects of heartbreak and magic', a: '', bg: 'linear-gradient(180deg, #2a2b30, #14151a)', fg: '#e5dfd2' },
+  last:   { id: 'last',   t: 'Last letter',           a: '',               bg: '#e9d9c6', fg: '#6b3b2e' },
+  yellow: { id: 'yellow', t: 'Yellowface',            a: '',               bg: '#f3cf3d', fg: '#222' }
+};
+
+const SLOTS = [
+  { x: 12, y: 3, r: -4 }, { x: 42, y: 34, r: 11 }, { x: 64, y: 2, r: 8 },
+  { x: 6, y: 46, r: -8 }, { x: 62, y: 52, r: 6 }, { x: 30, y: 68, r: -5 },
+  { x: 4, y: 22, r: 3 }, { x: 40, y: 8, r: -7 }
+];
+
+const USERS = {
+  etta:  { id: 'etta',  name: 'Etta Lanvin',     handle: 'theonlyetta',       tint: '#8a5a44', stats: [117, 2, 3], quote: 'Live as if you were to die tomorrow. Learn as if you were to live forever.',
+           banner: 'linear-gradient(180deg, #1f1a1c, #4a2b24 55%, #1d1b22)', bannerText: 'The future is an invisible playground' },
+  elin:  { id: 'elin',  name: 'Elin Malmström',  handle: 'mystiskaelin',      tint: '#b88a5f', stats: [52, 2, 2],  quote: 'Live as if you were to die tomorrow. Learn as if you were to live forever.',
+           banner: 'linear-gradient(180deg, #d9c6a3, #a3794f 60%, #6d5237)', bannerText: '',
+           posts: [{ date: '2025-12-16', text: 'Currently obsessed with a new romance book 😍' }, { date: '2025-12-11', text: 'Need book recs for winter reading!' }] },
+  clara: { id: 'clara', name: 'Clara',           handle: 'thedevilwearsclara', tint: '#5a86a8', stats: [84, 2, 4], quote: 'We accept the love we think we deserve.',
+           banner: 'linear-gradient(180deg, #2a2f33, #3e4449 60%, #25282b)', bannerText: '',
+           posts: [{ date: '2025-12-20', text: 'Just finished a book that made me cry in public 😂' }, { date: '2025-12-12', text: 'Anyone have cozy mystery recs?' }] }
+};
+
+const POLLS = {
+  today:    { title: "Today's Poll", ends: 'Ends at 21:00', q: "What's the best romance trope?",
+              opts: ['Enemies to lovers', 'Friends to lovers', 'Fake dating', 'Second chance'], base: [35, 30, 15, 18] },
+  house:    { title: 'Ballot', ends: 'Potterheads · due tonight', q: 'Which house would you pick today?',
+              opts: ['Gryffindor', 'Hufflepuff', 'Ravenclaw', 'Slytherin'], base: [38, 12, 29, 20] },
+  marianne: { title: 'Ballot', ends: 'Normal People · due tomorrow', q: 'Team Marianne or Team Connell?',
+              opts: ['Team Marianne', 'Team Connell'], base: [46, 53] },
+  verse:    { title: 'Ballot', ends: 'Bible studies · due Sunday', q: 'Favourite verse this week?',
+              opts: ['Psalm 23', 'Proverbs 3:5–6', 'Philippians 4:13', 'Romans 8:28'], base: [22, 31, 27, 19] }
+};
+const BALLOTS = [
+  { poll: 'house',    circle: 'Potterheads',   title: 'Which house would you pick today?', due: 'Due tonight',    color: '#4d1021' },
+  { poll: 'today',    circle: 'Emily Henry',   title: 'Best trope in romance?',            due: 'Due Friday',     color: '#fcebab' },
+  { poll: 'marianne', circle: 'Normal people', title: 'Team Marianne or Team Connell?',    due: 'Due tomorrow',   color: '#7c2633' },
+  { poll: 'verse',    circle: 'Bible studies', title: 'Favourite verse this week?',        due: 'Due Sunday',     color: '#b7d3e2' }
+];
+
+const QUIZ = [
+  { q: 'Who wrote Pride and Prejudice?', o: ['Jane Austen', 'Emily Brontë', 'Virginia Woolf', 'Mary Shelley'], a: 0 },
+  { q: 'Which novel begins with “Call me Ishmael”?', o: ['The Old Man and the Sea', 'Moby-Dick', 'Treasure Island', 'Billy Budd'], a: 1 },
+  { q: 'Who wrote Normal People?', o: ['Emily Henry', 'Donna Tartt', 'Sally Rooney', 'Ottessa Moshfegh'], a: 2 },
+  { q: 'Which Hogwarts house is Hermione Granger sorted into?', o: ['Ravenclaw', 'Hufflepuff', 'Slytherin', 'Gryffindor'], a: 3 },
+  { q: 'Who is the author of 1984?', o: ['George Orwell', 'Aldous Huxley', 'Ray Bradbury', 'Franz Kafka'], a: 0 }
+];
+const WHO = [
+  { q: '“I am no bird; and no net ensnares me.”', o: ['Jane Eyre', 'Elizabeth Bennet', 'Jo March', 'Anna Karenina'], a: 0 },
+  { q: '“You must allow me to tell you how ardently I admire and love you.”', o: ['Mr. Rochester', 'Mr. Darcy', 'Heathcliff', 'Mr. Knightley'], a: 1 },
+  { q: '“It is a far, far better thing that I do, than I have ever done.”', o: ['Jean Valjean', 'Pip', 'Sydney Carton', 'David Copperfield'], a: 2 },
+  { q: '“After all, tomorrow is another day!”', o: ['Melanie Hamilton', 'Scarlett O’Hara', 'Rhett Butler', 'Prissy'], a: 1 },
+  { q: '“Sometimes I’ve believed as many as six impossible things before breakfast.”', o: ['Alice', 'The Mad Hatter', 'The Red Queen', 'The White Queen'], a: 3 }
+];
+const WORDS = ['ROMANCE', 'LIBRARY', 'CHAPTER', 'NOVELLA', 'FICTION', 'EPILOGUE', 'PROLOGUE', 'MYSTERY', 'AUTHOR', 'POETRY'];
+
+/* ---------- Tillstånd ---------- */
+const today = () => new Date().toISOString().slice(0, 10);
+
+const state = {
+  joined: new Set(),
+  circles: ['potter', 'normal', 'beach'],
+  custom: {},
+  books: [],
+  posts: [
+    { date: '2025-12-16', text: 'Just read a book that swept me completely off my feet. Will reveal tomorrow.' },
+    { date: '2025-12-10', text: 'Starting a new circle soon — romance + messy friendships. Any recs?' }
+  ],
+  feed: [],
+  query: '',
+  polls: {},
+  answer: null,
+  quiz: { i: 0, score: 0, picked: null },
+  who:  { i: 0, score: 0, picked: null },
+  hang: null,
+  customCount: 0
+};
+const getCircle = id => CIRCLES[id] || state.custom[id];
+
+/* ---------- Små byggstenar ---------- */
+function cover(c, cls = '') {
+  const k = c.cover || 'custom';
+  const inner = {
+    potter: '<b>Harry Potter</b><em>AND THE PRISONER OF AZKABAN</em><s style="left:5%;top:52%">✦</s><s style="right:9%;top:8%;font-size:9cqw">✦</s><s style="left:30%;bottom:8%;font-size:7cqw">✦</s><s style="right:6%;bottom:12%;font-size:8cqw">✦</s>',
+    beach:  '<b>BEACH<br>READ</b>',
+    normal: '<b>PEOPLE</b><i>SALLY</i>',
+    crime:  '',
+    secret: '<b>THE SECRET HISTORY</b>',
+    rest:   '<b>MY YEAR OF REST AND RELAXATION</b>',
+    custom: `<b>${esc(c.title)}</b>`
+  }[k];
+  const img = k === 'custom' ? '' : `<img src="bilder/covers/${c.id}.png" alt="" onerror="this.remove()">`;
+  const style = k === 'custom' ? ` style="--c:${c.color}"` : '';
+  return `<div class="cv cv-${k} ${cls}"${style}>${inner}${img}</div>`;
+}
+
+function book(b, cls = '') {
+  const deco = b.deco ? `<div class="deco">${b.deco}</div>` : '';
+  const title = b.t ? `<b>${esc(b.t)}</b>` : '';
+  const author = b.a ? `<small>${esc(b.a)}</small>` : '';
+  return `<div class="bk ${cls}" style="background:${b.bg};color:${b.fg}">${deco}${title}${author}<img src="bilder/books/${b.id}.png" alt="" onerror="this.remove()"></div>`;
+}
+
+function avatar(u, size) {
+  return `<div class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .4)}px;background:radial-gradient(circle at 35% 30%, ${u.tint}, #3a2a22)">${esc(u.name[0])}<img src="bilder/avatars/${u.id}.png" alt="" onerror="this.remove()"></div>`;
+}
+
+const topbar = (title) => `<div class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>${esc(title)}</h1></div>`;
+
+function tag(c, explore) {
+  return `<span class="tag ${c.kind === 'Digital' ? 'digital' : 'onsite'}">${esc(c.kind)}</span>`;
+}
+
+function circleCard(c, withJoin) {
+  const j = state.joined.has(c.id);
+  return `<div class="ccard" data-act="go" data-go="circle" data-id="${c.id}">
+    ${cover(c)}
+    <div class="members">${mem(c)}</div>
+    <div class="ctitle">${esc(c.title)}</div>
+    <div class="csub">${esc(c.tagline)}</div>
+    <div class="crow">${tag(c)}${withJoin ? `<button class="joinbtn ${j ? 'on' : ''}" data-act="join" data-id="${c.id}">${j ? 'Joined' : 'Join'}</button>` : ''}</div>
+  </div>`;
+}
+
+const mem = c => `${c.members} member${c.members === '1' ? '' : 's'}`;
+
+function pollState(id) { return state.polls[id] || (state.polls[id] = { choice: null, voted: false }); }
+function percents(id) {
+  const P = POLLS[id], st = pollState(id);
+  const counts = P.base.slice();
+  if (st.voted && st.choice != null) counts[st.choice]++;
+  const total = counts.reduce((a, b) => a + b, 0);
+  return counts.map(c => Math.round(100 * c / total));
+}
+
+/* ---------- Vyer ---------- */
+const VIEWS = {
+  explore() {
+    const q = state.query.trim().toLowerCase();
+    const list = EXPLORE.map(id => CIRCLES[id]).filter(c => !q || (c.title + ' ' + c.tagline).toLowerCase().includes(q));
+    return `<div class="scroll">
+      <div class="brand"><span>CIRCLE</span><button class="icon-btn" data-act="go" data-go="games" aria-label="Games">${I.gamepad}</button></div>
+      <h1 class="h-explore">Explore Book Circles</h1>
+      <label class="search">${I.search}<input id="q" type="text" placeholder="Search circles..." value="${esc(state.query)}" autocomplete="off" spellcheck="false"></label>
+      <div class="grid" id="grid">${list.map(c => circleCard(c, true)).join('') || '<p class="empty" style="grid-column:1/-1">No circles found</p>'}</div>
+    </div>`;
+  },
+
+  circle({ id }) {
+    const c = getCircle(id), j = state.joined.has(id);
+    return `<div class="scroll nopad">
+      <div class="hero">${cover(c)}<button class="back round" data-act="back" aria-label="Back">${I.back}</button></div>
+      <div class="dcard">
+        <div class="dhead"><h2>${esc(c.title)} - ${esc(c.tagline)}</h2><span class="badge">${esc(c.kind)}</span></div>
+        <p>${esc(c.desc)}</p>
+        <div class="dmem">${I.people}<span>${mem(c)}</span></div>
+      </div>
+      <h3 class="cur">Currently reading:</h3>
+      <div class="dcard row">${cover(c, 'mini')}<div><b>Info from the circle:</b> ${esc(c.info)}</div></div>
+    </div>
+    <button class="cta ${j ? 'done' : ''}" data-act="join" data-id="${id}">${j ? 'Joined, added to your circles' : 'Join the book circle'}</button>`;
+  },
+
+  games() {
+    const open = BALLOTS.filter(b => !pollState(b.poll).voted);
+    return `${topbar('Games')}
+    <div class="scroll sub">
+      <p class="gm-sub">Daily activities, ballots and games — all in one place.</p>
+      <div class="hrow">
+        <button class="hcard q" data-act="go" data-go="question"><b>Today's Question</b><span>A quick question for you</span><em>Answer in 10 sec</em><i class="ico">${I.chat}</i></button>
+        <button class="hcard p" data-act="go" data-go="poll" data-id="today"><b>Today's Poll</b><span>Vote in today's poll</span><em>Ends at 21:00</em><i class="ico">${I.chart}</i></button>
+      </div>
+      <h2 class="gm-h">Unanswered ballots</h2>
+      ${open.map(b => `<button class="ballot" data-act="go" data-go="poll" data-id="${b.poll}">
+          <i class="sq" style="background:${b.color}"></i>
+          <span class="tx"><small>${esc(b.circle)}</small><b>${esc(b.title)}</b><i>${esc(b.due)}</i></span>${I.chev.replace('<svg', '<svg class="chev"')}
+        </button>`).join('') || '<p class="caught">You’re all caught up 🎉</p>'}
+      <h2 class="gm-h">Games</h2>
+      <button class="gcard y" data-act="go" data-go="hangman"><span style="margin:0"><b>Hangman</b><span>Guess the word before you run out of tries</span></span><i class="ico">${I.hang}</i></button>
+      <button class="gcard r" data-act="go" data-go="quiz"><span style="margin:0"><b>Book Quiz</b><span>Test your literature knowledge</span></span><i class="ico">${I.book}</i></button>
+      <button class="gcard b" data-act="go" data-go="who"><span style="margin:0"><b>Who Said It?</b><span>Guess the character behind the quote</span></span><i class="ico">${I.quote}</i></button>
+    </div>`;
+  },
+
+  question() {
+    const done = state.answer != null;
+    return `${topbar("Today's Question")}
+    <div class="scroll sub">
+      <div class="lab">CIRCLE</div>
+      <h2 class="q">What book scene lives rent-free in your head?</h2>
+      <div class="ans"><label for="ansBox">Your answer</label><textarea id="ansBox" ${done ? 'disabled' : ''} maxlength="400">${done ? esc(state.answer) : ''}</textarea></div>
+      ${done ? `<div class="thanks">${I.check}<span>Thanks! Your answer has been shared with the circle.</span></div>` : ''}
+    </div>
+    <button class="bigbtn" id="ansBtn" data-act="submit-answer" ${done ? '' : 'disabled'}>${done ? 'SUBMITTED' : 'SUBMIT'}</button>`;
+  },
+
+  poll({ id = 'today' }) {
+    const P = POLLS[id], st = pollState(id), res = st.voted ? percents(id) : null;
+    return `${topbar(P.title)}
+    <div class="scroll sub">
+      <div class="ends">${esc(P.ends)}</div>
+      <h2 class="q">${esc(P.q)}</h2>
+      <div class="optcard">
+        ${P.opts.map((o, i) => `<button class="opt ${st.choice === i ? 'sel' : ''}" data-act="pick" data-id="${id}" data-i="${i}" ${st.voted ? 'disabled' : ''}>
+            ${st.voted ? `<i class="bar" style="width:${res[i]}%"></i>` : ''}<span class="radio"></span><span class="lbl">${esc(o)}</span>${st.voted ? `<span class="pct">${res[i]}%</span>` : ''}
+          </button>`).join('')}
+        ${st.voted ? `<div class="reg">${I.check}<span>Vote registered</span></div>` : ''}
+      </div>
+    </div>
+    <button class="bigbtn ${st.choice != null && !st.voted ? 'on' : ''}" data-act="vote" data-id="${id}" ${st.choice == null || st.voted ? 'disabled' : ''}>${st.voted ? 'VOTED' : 'VOTE'}</button>`;
+  },
+
+  hangman() {
+    const h = state.hang;
+    const wrong = [...h.guessed].filter(c => !h.word.includes(c)).length;
+    const won = [...h.word].every(c => h.guessed.has(c));
+    const lost = wrong >= 6;
+    const rows = ['ABCDEFG', 'HIJKLMN', 'OPQRSTU', 'VWXYZ'];
+    return `${topbar('Hangman')}
+    <div class="hang">
+      <div class="wrong">Wrong: ${wrong}/6</div>
+      <div class="dots">${[0, 1, 2, 3, 4, 5].map(i => `<i class="${i < wrong ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="word">${[...h.word].map(c => h.guessed.has(c) ? `<span>${c}</span>` : lost ? `<span class="miss">${c}</span>` : '<span class="dot"></span>').join('')}</div>
+      ${won ? '<div class="status">You won! 🎉</div>' : lost ? '<div class="status">Out of tries — better luck next time</div>' : '<div class="hint">Pick a letter</div>'}
+      <div class="keys">${rows.map(r => `<div>${[...r].map(k => `<button class="key" data-act="key" data-k="${k}" ${h.guessed.has(k) || won || lost ? 'disabled' : ''}>${k}</button>`).join('')}</div>`).join('')}</div>
+      <button class="newgame" data-act="newgame">New game</button>
+    </div>`;
+  },
+
+  quiz() { return trivia('Book Quiz', QUIZ, state.quiz, 'Question'); },
+  who()  { return trivia('Who said it?', WHO, state.who, 'Quote'); },
+
+  community() {
+    const items = [
+      ...state.feed.map(f => feedItem(f)),
+      `<div class="fitem">${avatar(USERS.elin, 46)}<div class="tx">Elin added to her collection <b>“We can do hard things”</b><br>by Glennon Doyle</div><div class="thumb">${book(BOOKS.hard)}</div></div>`,
+      `<div class="fitem">${avatar(USERS.clara, 46)}<div class="tx">Clara joined the circle <b>Emily Henry - Best author right now?</b></div><div class="thumb">${cover(CIRCLES.beach)}</div></div>`
+    ];
+    return `<div class="title-c">Community</div><div class="scroll feed">${items.join('')}</div>`;
+  },
+
+  circles() {
+    const list = state.circles.map(getCircle);
+    return `<div class="title-c">Your circles<button class="plus" data-act="sheet" data-sheet="create" aria-label="Create circle">+</button></div>
+      <div class="scroll" style="padding-top:116px"><div class="grid circles-grid">${list.map(c => circleCard(c, false)).join('')}</div></div>`;
+  },
+
+  collection() {
+    return `<div class="title-c">Your Collection</div>
+      <div class="shelf">${state.books.map(b => `<div class="bkwrap" style="left:${b.x}%;top:${b.y}%;transform:rotate(${b.r}deg)">${book(BOOKS[b.id])}</div>`).join('')}</div>
+      <button class="fab" data-act="sheet" data-sheet="add" aria-label="Add book">${I.plus}</button>`;
+  },
+
+  profile() {
+    return profileView(USERS.etta, true);
+  },
+
+  friends() {
+    const row = u => `<div class="frow">${avatar(u, 40)}<div class="tx"><b>${esc(u.name.split(' ')[0])}</b><small>@${esc(u.handle)}</small></div><button class="pill" data-act="go" data-go="friend" data-id="${u.id}">visit profile</button></div>`;
+    return `<button class="back" data-act="back" style="position:absolute;left:16px;top:64px;z-index:5" aria-label="Back">${I.back}</button>
+      <div class="scroll" style="padding-top:104px">
+        <div class="fr-head">${I.people}<b>2 friends</b></div>
+        ${row(USERS.elin)}${row(USERS.clara)}
+      </div>`;
+  },
+
+  friend({ id }) {
+    return profileView(USERS[id], false);
+  }
+};
+
+function trivia(title, set, s, noun) {
+  if (s.i >= set.length) {
+    return `<div class="qz"><button class="iosback" data-act="back">${I.chevL}Back</button>
+      <div class="done-box"><h2>${title === 'Book Quiz' ? 'Quiz complete' : 'All done'}</h2><p>You scored ${s.score} / ${set.length}</p>
+      <button class="newgame" data-act="restart-trivia" data-set="${title === 'Book Quiz' ? 'quiz' : 'who'}" style="display:block;width:calc(100% - 10px)">Play again</button>
+      <button class="newgame alt" data-act="back" style="display:block;width:calc(100% - 10px)">Back to games</button></div></div>`;
+  }
+  const q = set[s.i];
+  const quote = title === 'Book Quiz' ? `<h2>${esc(q.q)}</h2>` : `<div class="qcard">${esc(q.q)}</div>`;
+  return `<div class="qz">
+    <button class="iosback" data-act="back">${I.chevL}Back</button>
+    <h1>${title}</h1><p class="cnt">${noun} ${s.i + 1} of ${set.length}</p>
+    ${quote}
+    ${q.o.map((o, i) => `<button class="qopt ${s.picked != null ? (i === q.a ? 'right' : i === s.picked ? 'wrong' : '') : ''}" data-act="${title === 'Book Quiz' ? 'ans-quiz' : 'ans-who'}" data-i="${i}" ${s.picked != null ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
+    <p class="score">Score: ${s.score}</p>
+  </div>`;
+}
+
+function feedItem(f) {
+  const me = USERS.etta;
+  if (f.type === 'join')   return `<div class="fitem">${avatar(me, 46)}<div class="tx">You joined the circle <b>${esc(f.c.title)} - ${esc(f.c.tagline)}</b></div><div class="thumb">${cover(f.c)}</div></div>`;
+  if (f.type === 'create') return `<div class="fitem">${avatar(me, 46)}<div class="tx">You created the circle <b>${esc(f.c.title)}</b></div><div class="thumb">${cover(f.c)}</div></div>`;
+  if (f.type === 'book')   return `<div class="fitem">${avatar(me, 46)}<div class="tx">You added to your collection <b>“${esc(f.b.t || 'a new book')}”</b>${f.b.a ? `<br>by ${esc(f.b.a)}` : ''}</div><div class="thumb">${book(f.b)}</div></div>`;
+  return `<div class="fitem">${avatar(me, 46)}<div class="tx">You posted <b>“${esc(f.text.length > 70 ? f.text.slice(0, 70) + '…' : f.text)}”</b></div></div>`;
+}
+
+function profileView(u, me) {
+  const posts = me ? state.posts : u.posts;
+  const stats = me ? [117 + state.books.length, 2, state.circles.length] : u.stats;
+  const peopleStat = me
+    ? `<button class="stat" data-act="go" data-go="friends" aria-label="Friends">${I.people}<span>${stats[1]}</span></button>`
+    : `<div class="stat">${I.people}<span>${stats[1]}</span></div>`;
+  return `<div class="scroll nopad">
+    <div class="banner" style="background:${u.banner}">${u.bannerText ? `<span>${esc(u.bannerText)}</span>` : ''}<img src="bilder/banners/${u.id}.jpg" alt="" onerror="this.remove()">${me ? '' : `<button class="back round" data-act="back" aria-label="Back">${I.back}</button>`}</div>
+    <div class="phead">${avatar(u, 62)}
+      <div class="pname"><b>${esc(u.name)}</b><span>@${esc(u.handle)}</span></div>
+      <div class="stats"><div class="stat">${I.bookmark}<span>${stats[0]}</span></div>${peopleStat}<div class="stat">${I.ring}<span>${stats[2]}</span></div></div>
+    </div>
+    <div class="quote"><b>My favourite book quote:</b>“${esc(u.quote)}”</div>
+    ${posts.map(p => `<article class="post"><div class="ph">${avatar(u, 24)}<div><b>${esc(u.name)}</b><small>${esc(p.date)}</small></div></div><p>${esc(p.text)}</p></article>`).join('')}
+  </div>
+  ${me ? `<button class="fab" data-act="sheet" data-sheet="say" aria-label="Say something">${I.plus}</button>` : ''}`;
+}
+
+/* ---------- Navigering ---------- */
+const TAB_OF = { explore: 'explore', circle: 'explore', games: 'explore', question: 'explore', poll: 'explore', hangman: 'explore', quiz: 'explore', who: 'explore',
+  community: 'community', circles: 'circles', collection: 'collection', profile: 'profile', friends: 'profile', friend: 'profile' };
+const BG = { circles: 'v-circles' };
+
+const view = $('#view');
+let stack = [{ name: 'explore' }];
+let timer = null;
+
+function saveScroll() {
+  const sc = $('.scroll', view);
+  if (sc) stack[stack.length - 1].scroll = sc.scrollTop;
+}
+
+function show(dir = 'push') {
+  clearTimeout(timer);
+  const cur = stack[stack.length - 1];
+  const el = document.createElement('div');
+  el.className = `view ${dir === 'back' ? 'from-left' : dir === 'push' ? 'from-right' : ''} ${BG[cur.name] || ''}`;
+  el.innerHTML = VIEWS[cur.name](cur);
+  view.replaceChildren(el);
+  const sc = $('.scroll', el);
+  if (sc && cur.scroll) sc.scrollTop = cur.scroll;
+  const tab = TAB_OF[cur.name];
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+}
+
+function refresh() {            // ritar om aktuell vy utan animation, behåller scroll
+  saveScroll();
+  const el = view.firstElementChild;
+  const cur = stack[stack.length - 1];
+  const sc = $('.scroll', view);
+  const top = sc ? sc.scrollTop : 0;
+  el.className = `view ${BG[cur.name] || ''}`;
+  el.style.animation = 'none';
+  el.innerHTML = VIEWS[cur.name](cur);
+  const sc2 = $('.scroll', el);
+  if (sc2) sc2.scrollTop = top;
+}
+
+function go(name, params = {}) {
+  saveScroll();
+  if (name === 'hangman') { newHang(!state.hangPlayed); state.hangPlayed = true; }
+  if (name === 'quiz') state.quiz = { i: 0, score: 0, picked: null };
+  if (name === 'who')  state.who  = { i: 0, score: 0, picked: null };
+  stack.push({ name, ...params });
+  show('push');
+}
+function back() {
+  if (stack.length > 1) { stack.pop(); show('back'); }
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1900);
+}
+
+function newHang(first = false) {
+  let w = 'ROMANCE';                         // första spelet är alltid ROMANCE
+  if (!first) do { w = WORDS[Math.floor(Math.random() * WORDS.length)]; } while (state.hang && w === state.hang.word);
+  state.hang = { word: w, guessed: new Set() };
+}
+
+/* ---------- Sheets ---------- */
+const sheets = $('#sheets');
+let kind = 'Digital';
+
+function openSheet(name) {
+  let html = '';
+  if (name === 'create') {
+    kind = 'Digital';
+    html = `<div class="sheet create">
+      <div class="shead"><button data-act="close-sheet">Cancel</button><b>Create circle</b><button class="dis" id="createBtn" data-act="create" disabled>Create</button></div>
+      <label for="cn">Circle name</label><input class="field" id="cn" maxlength="40" autocomplete="off">
+      <label for="cs">Subtitle</label><input class="field" id="cs" maxlength="60" autocomplete="off">
+      <div class="seg"><button class="on" data-act="kind" data-kind="Digital">Digital</button><button data-act="kind" data-kind="On site">On site</button></div>
+    </div>`;
+  } else if (name === 'add') {
+    html = `<div class="sheet light"><div class="shead"><span></span><button data-act="close-sheet">Cancel</button></div>
+      <h2 class="add-title">Add book</h2>
+      <div class="bgrid">${Object.values(BOOKS).map(b => `<button data-act="addbook" data-id="${b.id}" class="${state.books.some(x => x.id === b.id) ? 'on' : ''}" aria-label="${esc(b.t || 'Book')}">${book(b)}</button>`).join('')}</div>
+    </div>`;
+  } else if (name === 'say') {
+    html = `<div class="sheet light"><div class="shead"><span></span><b>Say something</b><button data-act="close-sheet">Cancel</button></div>
+      <textarea class="say-area" id="say" maxlength="300" aria-label="Say something"></textarea>
+      <button class="say-post" id="postBtn" data-act="post" disabled>Post</button>
+    </div>`;
+  }
+  sheets.innerHTML = `<div class="dim" data-act="close-sheet"></div>${html}`;
+  requestAnimationFrame(() => requestAnimationFrame(() => sheets.classList.add('open')));
+  const first = $('#cn') || $('#say');
+  if (first) setTimeout(() => first.focus({ preventScroll: true }), 380);
+}
+function closeSheet() {
+  sheets.classList.remove('open');
+  setTimeout(() => { if (!sheets.classList.contains('open')) sheets.innerHTML = ''; }, 400);
+}
+
+const palette = ['#7e2533', '#6c6a27', '#3e6a78', '#a9552f', '#4d1021', '#5a6e4a'];
+
+/* ---------- Händelser ---------- */
+$('#screen').addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act, d = el.dataset;
+  switch (act) {
+    case 'tab':
+      if (stack.length === 1 && stack[0].name === d.tab) { const sc = $('.scroll', view); if (sc) sc.scrollTo({ top: 0, behavior: 'smooth' }); break; }
+      stack = [{ name: d.tab }]; show('tab'); break;
+    case 'go':   go(d.go, d.id ? { id: d.id } : {}); break;
+    case 'back': back(); break;
+
+    case 'join': {
+      const c = getCircle(d.id);
+      if (state.joined.has(d.id)) { toast('You’re already in this circle'); break; }
+      state.joined.add(d.id);
+      if (!state.circles.includes(d.id)) { state.circles.push(d.id); state.feed.unshift({ type: 'join', c }); }
+      if (stack[stack.length - 1].name !== 'circle') toast('Joined, added to your circles');
+      refresh(); break;
+    }
+
+    case 'pick': { const st = pollState(d.id); if (!st.voted) { st.choice = +d.i; refresh(); } break; }
+    case 'vote': { const st = pollState(d.id); if (st.choice != null && !st.voted) { st.voted = true; refresh(); } break; }
+
+    case 'submit-answer': {
+      const box = $('#ansBox');
+      if (box && box.value.trim()) { state.answer = box.value.trim(); refresh(); }
+      break;
+    }
+
+    case 'key': {
+      const h = state.hang; h.guessed.add(d.k); refresh(); break;
+    }
+    case 'newgame': newHang(); refresh(); break;
+
+    case 'ans-quiz': case 'ans-who': {
+      const set = act === 'ans-quiz' ? QUIZ : WHO, s = act === 'ans-quiz' ? state.quiz : state.who;
+      if (s.picked != null) break;
+      s.picked = +d.i;
+      if (s.picked === set[s.i].a) s.score++;
+      refresh();
+      timer = setTimeout(() => { s.i++; s.picked = null; refresh(); }, 950);
+      break;
+    }
+    case 'restart-trivia': {
+      if (d.set === 'quiz') state.quiz = { i: 0, score: 0, picked: null }; else state.who = { i: 0, score: 0, picked: null };
+      refresh(); break;
+    }
+
+    case 'sheet': openSheet(d.sheet); break;
+    case 'close-sheet': closeSheet(); break;
+    case 'kind':
+      kind = d.kind;
+      el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el));
+      break;
+
+    case 'create': {
+      const name = $('#cn').value.trim();
+      if (!name) break;
+      const sub = $('#cs').value.trim();
+      const id = 'c' + (++state.customCount);
+      state.custom[id] = { id, title: name, tagline: sub || 'A new book circle', members: '1', kind, cover: 'custom', color: palette[state.customCount % palette.length],
+        desc: sub ? `${sub}. A brand new circle — be the first to start the conversation.` : 'A brand new circle — be the first to start the conversation.',
+        info: 'Details about meetings will show up here.' };
+      state.circles.push(id);
+      state.joined.add(id);
+      state.feed.unshift({ type: 'create', c: state.custom[id] });
+      closeSheet(); toast('Circle created');
+      if (stack[stack.length - 1].name === 'circles') refresh();
+      break;
+    }
+
+    case 'addbook': {
+      const b = BOOKS[d.id];
+      if (state.books.some(x => x.id === d.id)) { toast('Already in your collection'); break; }
+      const n = state.books.length;
+      const slot = SLOTS[n] || { x: 4 + Math.random() * 62, y: 2 + Math.random() * 62, r: Math.round((Math.random() - .5) * 20) };
+      state.books.push({ id: d.id, ...slot });
+      state.feed.unshift({ type: 'book', b });
+      closeSheet();
+      if (stack[stack.length - 1].name === 'collection') refresh();
+      break;
+    }
+
+    case 'post': {
+      const t = $('#say').value.trim();
+      if (!t) break;
+      state.posts.unshift({ date: today(), text: t });
+      state.feed.unshift({ type: 'post', text: t });
+      closeSheet();
+      if (stack[stack.length - 1].name === 'profile') refresh();
+      break;
+    }
+  }
+});
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') {                       // sök i Explore
+    state.query = t.value;
+    const q = state.query.trim().toLowerCase();
+    const list = EXPLORE.map(id => CIRCLES[id]).filter(c => !q || (c.title + ' ' + c.tagline).toLowerCase().includes(q));
+    $('#grid').innerHTML = list.map(c => circleCard(c, true)).join('') || '<p class="empty" style="grid-column:1/-1">No circles found</p>';
+  } else if (t.id === 'ansBox') {
+    const b = $('#ansBtn'); b.disabled = !t.value.trim(); b.classList.toggle('on', !!t.value.trim());
+  } else if (t.id === 'cn') {
+    const b = $('#createBtn'); const on = !!t.value.trim();
+    b.disabled = !on; b.classList.toggle('dis', !on);
+  } else if (t.id === 'say') {
+    const b = $('#postBtn'); const on = !!t.value.trim();
+    b.disabled = !on; b.classList.toggle('on', on);
+  }
+});
+
+/* ---------- Skala telefonen så att den alltid ryms ---------- */
+const stage = $('#stage'), phone = $('#phone');
+function fit() {
+  const s = Math.min((stage.clientWidth - 8) / 417, (stage.clientHeight - 8) / 876, 1.3);
+  phone.style.setProperty('--s', Math.max(.2, s));
+}
+new ResizeObserver(fit).observe(stage);
+fit();
+
+try { if (window.self === window.top) document.documentElement.classList.add('standalone'); } catch (e) {}
+
+show('tab');
+</script>
+</body>
+</html>

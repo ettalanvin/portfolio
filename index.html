@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Etta Lanvin</title>
+  <style>
+    :root {
+      --bg: #efeee9;
+      --text: #000;
+      --frame: #fff;
+      --teal-dark: #2f6364;
+      --teal-mid: #68a1a2;
+      --teal-light: #d4e0d9;
+      --teal-edge: #f0eee9;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------- Header ---------- */
+    header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 50px 48px 0;
+    }
+
+    header a {
+      color: var(--text);
+      text-decoration: none;
+      text-transform: uppercase;
+      font-size: 16px;
+      letter-spacing: 0;
+    }
+
+    nav {
+      display: flex;
+      gap: 53px;
+    }
+
+    /* Fetstil vid hover – utan att menyn hoppar i sidled */
+    nav a {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    nav a::after {
+      content: attr(data-text);
+      font-weight: 700;
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    nav a:hover {
+      font-weight: 700;
+    }
+
+    /* ---------- Hero ---------- */
+    /* Centrerar kvadraten i mitten av hela sidan */
+    main {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .hero {
+      position: relative;
+      width: 355px;
+      height: 434px;
+      cursor: pointer;
+    }
+
+    .frame {
+      width: 100%;
+      height: 100%;
+      background: var(--frame);
+      padding: 27px 22px 29px 23px;
+      transition: opacity 0.4s ease;
+    }
+
+    /* Texten som visas vid hover */
+    .hero-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: max-content;
+      max-width: 100vw;
+      text-align: center;
+      text-transform: uppercase;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .hero-text h1 {
+      font-size: 58px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-text p {
+      margin-top: 14px;
+      font-size: 34px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .hero:hover .frame,
+    .hero:focus-within .frame {
+      opacity: 0.33;
+    }
+
+    .hero:hover .hero-text,
+    .hero:focus-within .hero-text {
+      opacity: 1;
+    }
+
+    .frame-inner {
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(
+          circle 170px at center,
+          var(--teal-dark) 0%,
+          var(--teal-mid) 50%,
+          var(--teal-light) 75%,
+          var(--teal-edge) 100%
+        ),
+        var(--bg);
+    }
+
+    /* ---------- Mobil ---------- */
+    @media (max-width: 600px) {
+      header {
+        padding: 28px 20px 0;
+      }
+
+      header a {
+        font-size: 15px;
+      }
+
+      nav {
+        gap: 20px;
+      }
+
+      .hero {
+        width: 100%;
+        max-width: 355px;
+      }
+
+      .hero-text {
+        width: 90vw;
+      }
+
+      .hero-text h1 {
+        font-size: 32px;
+      }
+
+      .hero-text p {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">Etta Lanvin</a>
+    <nav>
+      <a href="work.html" data-text="Work">Work</a>
+      <a href="about.html" data-text="About">About</a>
+      <a href="contact.html" data-text="Contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero" tabindex="0">
+      <div class="frame">
+        <div class="frame-inner"></div>
+      </div>
+      <div class="hero-text">
+        <h1>Digital products with edge.</h1>
+        <p>Interfaces built to be used.</p>
+      </div>
+    </div>
+  </main>
+
+</body>
+</html>

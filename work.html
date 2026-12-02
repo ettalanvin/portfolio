@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Work – Etta Lanvin</title>
+  <style>
+    :root {
+      --bg: #f3f1ec;
+      --text: #000;
+      --card-hover-bg: #e4e8e4;
+
+      /* Gradienter för rutorna – byt färger här */
+      --blue-dark: #4a7478;
+      --blue: #78a0a2;
+      --blue-pale: #dfe5df;
+      --slate: #46686b;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------- Header ---------- */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 50px 48px 0;
+    }
+
+    header a {
+      color: var(--text);
+      text-decoration: none;
+      text-transform: uppercase;
+      font-size: 16px;
+    }
+
+    nav {
+      display: flex;
+      gap: 53px;
+    }
+
+    /* Fetstil utan att menyn hoppar i sidled */
+    nav a {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    nav a::after {
+      content: attr(data-text);
+      font-weight: 700;
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Aktiv sida är fet … */
+    nav a.active {
+      font-weight: 700;
+    }
+
+    /* … men när man hovrar över menyn blir den vanlig igen … */
+    nav:hover a.active {
+      font-weight: 400;
+    }
+
+    /* … och länken man hovrar över blir fet */
+    nav a:hover,
+    nav a.active:hover {
+      font-weight: 700;
+    }
+
+    /* ---------- Projektlista ---------- */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 33px;
+      padding: 76px 24px 130px;
+    }
+
+    .project {
+      position: relative;
+      display: block;
+      width: 175px;
+      height: 214px;
+      background: transparent;
+      color: var(--text);
+      text-decoration: none;
+      transition: width 0.4s ease, height 0.4s ease, background 0.4s ease;
+    }
+
+    /* Den inre ytan – gradient som standard, ljus vid hover */
+    .project-inner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+      transition: top 0.4s ease, left 0.4s ease, right 0.4s ease,
+                  bottom 0.4s ease;
+    }
+
+    /* ----- De fyra gradienterna ----- */
+
+    /* [01] Rund glöd, mörk i mitten */
+    .g1 {
+      background: radial-gradient(
+        ellipse at center,
+        var(--blue-dark) 0%,
+        var(--blue) 35%,
+        var(--blue-pale) 72%,
+        rgba(243, 241, 236, 0) 100%
+      );
+    }
+
+    /* [02] Vertikal – ljus upptill, blå och mörk nertill */
+    .g2 {
+      background: linear-gradient(
+        to bottom,
+        #eeeeea 0%,
+        var(--blue-pale) 45%,
+        var(--blue) 85%,
+        var(--slate) 100%
+      );
+    }
+
+    /* [03] Stjärn-/diamantform */
+    .g3 {
+      background:
+        linear-gradient(to right,
+          rgba(120, 160, 162, 0) 30%,
+          rgba(120, 160, 162, 0.75) 50%,
+          rgba(120, 160, 162, 0) 70%),
+        linear-gradient(to bottom,
+          rgba(120, 160, 162, 0) 30%,
+          rgba(120, 160, 162, 0.75) 50%,
+          rgba(120, 160, 162, 0) 70%),
+        radial-gradient(
+          ellipse at center,
+          #4f797c 0%,
+          var(--blue) 30%,
+          var(--blue-pale) 62%,
+          rgba(243, 241, 236, 0) 90%
+        );
+    }
+
+    /* [04] Omvänd – ljus i mitten, mörk kant */
+    .g4 {
+      background: radial-gradient(
+        ellipse at center,
+        #e6eae4 0%,
+        var(--blue-pale) 25%,
+        var(--blue) 65%,
+        var(--slate) 100%
+      );
+    }
+
+    /* Förhandsbild (syns vid hover) */
+    .preview {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-size: cover;
+      background-position: center top;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    /* Det stora numret som syns som standard */
+    .number-big {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #000;
+      font-size: 56px;
+      font-weight: 300;
+      letter-spacing: 1px;
+      transition: opacity 0.2s ease;
+    }
+
+    /* Texten som visas vid hover */
+    .details {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .details .num {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      font-size: 14px;
+    }
+
+    .details h2 {
+      position: absolute;
+      top: 40px;
+      left: 0;
+      right: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .details p {
+      position: absolute;
+      top: 100px;
+      left: 24px;
+      right: 24px;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .details .meta {
+      position: absolute;
+      bottom: 8px;
+      left: 0;
+      right: 0;
+      font-size: 14px;
+    }
+
+    /* ---------- Hover-läge ---------- */
+    .project:hover,
+    .project:focus-visible {
+      width: 268px;
+      height: 328px;
+      background: #fff;
+    }
+
+    .project:hover .project-inner,
+    .project:focus-visible .project-inner {
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      background: var(--card-hover-bg);
+    }
+
+    .project:hover .preview,
+    .project:focus-visible .preview {
+      opacity: 0.35;
+    }
+
+    .project:hover .number-big,
+    .project:focus-visible .number-big {
+      opacity: 0;
+    }
+
+    .project:hover .details,
+    .project:focus-visible .details {
+      opacity: 1;
+    }
+
+    /* ---------- Mobil ---------- */
+    @media (max-width: 600px) {
+      header {
+        padding: 28px 20px 0;
+      }
+
+      header a {
+        font-size: 15px;
+      }
+
+      nav {
+        gap: 20px;
+      }
+
+      main {
+        padding-top: 56px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <header>
+      <a href="index.html" class="logo">Etta Lanvin</a>
+      <nav>
+        <a href="work.html" class="active" data-text="Work">Work</a>
+        <a href="about.html" data-text="About">About</a>
+        <a href="contact.html" data-text="Contact">Contact</a>
+      </nav>
+    </header>
+
+    <main>
+
+      <!-- Projekt 01 -->
+      <a href="circle.html" class="project">
+        <div class="project-inner g1">
+          <div class="preview" style="background-image: url('images/circle.jpg');"></div>
+          <div class="number-big">[01]</div>
+          <div class="details">
+            <span class="num">[01]</span>
+            <h2>Circle</h2>
+            <p>A system for shared reading experiences.</p>
+            <span class="meta">UX · Participatory design · 2025</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Projekt 02 -->
+      <a href="bench.html" class="project">
+        <div class="project-inner g2">
+          <div class="preview" style="background-image: url('images/projekt-02.jpg');"></div>
+          <div class="number-big">[02]</div>
+          <div class="details">
+            <span class="num">[02]</span>
+            <h2>The Musical Urban Bench</h2>
+            <p>A musical bench that invites people to slow down in the city.</p>
+            <span class="meta">UX · Value sensitive design · 2025</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Projekt 03 -->
+      <a href="claude-potate.html" class="project">
+        <div class="project-inner g3">
+          <div class="preview" style="background-image: url('images/projekt-03.jpg');"></div>
+          <div class="number-big">[03]</div>
+          <div class="details">
+            <span class="num">[03]</span>
+            <h2>Claude Potate</h2>
+            <p>A business card for a premium sofa brand, created from a name alone.</p>
+            <span class="meta">Graphic design · Branding · 2025</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Projekt 04 -->
+      <a href="sync.html" class="project">
+        <div class="project-inner g4">
+          <div class="preview" style="background-image: url('images/projekt-04.jpg');"></div>
+          <div class="number-big">[04]</div>
+          <div class="details">
+            <span class="num">[04]</span>
+            <h2>Sync</h2>
+            <p>Bringing human connection back to digital meetings.</p>
+            <span class="meta">Interaction Design · UI/UX Design · AI · Sustainability · 2025</span>
+          </div>
+        </div>
+      </a>
+
+    </main>
+
+  </div>
+</body>
+</html>
